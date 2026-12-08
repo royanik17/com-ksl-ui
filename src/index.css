@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --ksl-red: #dc0808;
+    --ksl-red-dark: #990404;
+    --ksl-red-light: #fff5f5;
+    --ksl-white: #ffffff;
+    --ksl-ink: #111827;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 84px;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #ffffff;
+    color: #111827;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Oswald', 'Bebas Neue', sans-serif;
+    letter-spacing: 0.02em;
+  }
+}
+
+.font-bebas {
+  font-family: 'Bebas Neue', 'Oswald', sans-serif;
+  letter-spacing: 0.05em;
+}
+
+.bg-red-gradient {
+  background: linear-gradient(135deg, #f01414 0%, #dc0808 55%, #a30505 100%);
+}
+
+.text-red-gradient {
+  background: linear-gradient(135deg, #f01414 0%, #c80707 60%, #8f0404 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.ksl-white-card {
+  background: #ffffff;
+  border: 1px solid rgba(220, 8, 8, 0.16);
+  box-shadow: 0 18px 40px -18px rgba(153, 4, 4, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+}
+
+.ksl-card-hover {
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.ksl-card-hover:hover {
+  transform: translateY(-4px);
+  border-color: #dc0808;
+  box-shadow: 0 24px 48px -18px rgba(220, 8, 8, 0.25);
+}
+
+.coming-soon-badge {
+  background: linear-gradient(135deg, #ef1313 0%, #b90606 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 8px 20px -6px rgba(220, 8, 8, 0.45);
+}
+
+.coming-soon-pill-white {
+  background-color: #ffffff;
+  color: #dc0808;
+  border: 1.5px solid #dc0808;
+}
+
+.red-pitch-pattern {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.white-pitch-pattern {
+  background-image:
+    linear-gradient(to right, rgba(220, 8, 8, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(220, 8, 8, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #fff5f5;
+}
+::-webkit-scrollbar-thumb {
+  background: #dc0808;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #990404;
+}
