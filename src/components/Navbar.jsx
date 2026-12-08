@@ -14,6 +14,7 @@ const NAV_LINKS = [
   { label: 'NEWS', href: '#news' },
   { label: 'CAPTAINS', href: '#captains' },
   { label: 'CONTACT', href: '#contact' },
+  { label: 'AUCTION', href: 'https://taupe-daifuku-dbc166.netlify.app/' },
 ];
 
 export default function Navbar() {
