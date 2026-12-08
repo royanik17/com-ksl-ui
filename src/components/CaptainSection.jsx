@@ -7,7 +7,7 @@ const CAPTAINS = [
         id: 1,
         team: 'GOLDEN PANTHER',
         captain: 'Soumyajeet Dutta',
-        image: '/Captains/03_Golden_Panther_Soumyajeet_Dutta.png',
+        image: 'Captains/03_Golden_Panther_Soumyajeet_Dutta.png',
         position: 'Forward',
         age: 22,
         announced: true,
@@ -16,7 +16,7 @@ const CAPTAINS = [
         id: 2,
         team: 'THUNDERBOLTS FC',
         captain: 'Pinkesh Biswas',
-        image: '/Captains/01_Thunderbolts_FC_Pinakesh_Biswas.png',
+        image: 'Captains/01_Thunderbolts_FC_Pinakesh_Biswas.png',
         position: 'DEFENDER, MIDFIELDER',
         age: 26,
         announced: true,
@@ -25,7 +25,7 @@ const CAPTAINS = [
         id: 3,
         team: 'WEEKEND TURF FRIENDS',
         captain: 'Tamoghna Nag Chaudhuri',
-        image: '/Captains/02_Weekend_Turf_Friends_Tamoghna_Nag_Chaudhuri.png',
+        image: 'Captains/02_Weekend_Turf_Friends_Tamoghna_Nag_Chaudhuri.png',
         position: 'Forward',
         age: 30,
         announced: true,
@@ -34,7 +34,7 @@ const CAPTAINS = [
         id: 4,
         team: 'REAL INVICTUS FC',
         captain: 'Debangan Basu',
-        image: '/Captains/04_Real_Invictus_FC_Debangan_Basu.png',
+        image: 'Captains/04_Real_Invictus_FC_Debangan_Basu.png',
         position: 'Defender',
         age: 19,
         announced: true,
@@ -88,7 +88,7 @@ export default function CaptainSection() {
 
                                 {item.announced && item.image ? (
                                     <img
-                                        src={item.image}
+                                        src={`${import.meta.env.BASE_URL}${item.image}`}
                                         alt={`${item.team} captain ${item.captain}`}
                                         className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
                                     />
