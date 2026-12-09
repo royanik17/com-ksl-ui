@@ -266,7 +266,7 @@ export default function AuctionPlayersSection() {
 
     return (
         <section
-            id="auction-players"
+            id="auction"
             className="py-20 bg-white border-b border-red-100 white-pitch-pattern"
         >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-16">
