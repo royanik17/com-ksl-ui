@@ -14,6 +14,7 @@ import Footer from './components/Footer';
 import CaptainSection from './components/CaptainSection';
 import AuctionPlayersSection from './components/AuctionPlayersSection';
 import AuctionAnnouncement from './components/AuctionAnnouncement';
+import TournamentBracket from './components/TournamentBracket';
 
 export default function App() {
   const [registerOpen, setRegisterOpen] = useState(false);
@@ -28,6 +29,7 @@ export default function App() {
           <AboutSection />
           <VisionSection />
           <TeamsSection />
+          <TournamentBracket />
           <CaptainSection />
           <AuctionAnnouncement />
           <AuctionPlayersSection />

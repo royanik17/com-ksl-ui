@@ -15,7 +15,8 @@ const NAV_LINKS = [
   { label: 'CAPTAINS', href: '#captains' },
   { label: 'CONTACT', href: '#contact' },
   { label: 'PLAYERS', href: '#auction' },
-  { label: 'AUCTION NOTICE', href: '#auction-announcement' }
+  { label: 'AUCTION NOTICE', href: '#auction-announcement' },
+  { label: 'BRACKET', href: '#bracket' },
 ];
 
 export default function Navbar() {
