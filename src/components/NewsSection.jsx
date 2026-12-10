@@ -24,6 +24,10 @@ const PLAYERS = [
   { id: 14, name: 'Mayukh Das', category: 'POOL PLAYER', position: 'Midfielder', image: 'Captains/AuctionPlayers/other/Mayukh_P.png' },
   { id: 15, name: 'Shantam Bose', category: 'POOL PLAYER', position: 'Defender', image: 'Captains/AuctionPlayers/other/Shantam_P.png' },
   { id: 16, name: 'Soham Paul', category: 'POOL PLAYER', position: 'All-rounder', image: 'Captains/AuctionPlayers/other/Soham_P.png' },
+  { id: 17, name: 'Soumyajeet Dutta', category: 'TEAM CAPTAIN', position: 'Forward', image: 'Captains/03_Golden_Panther_Soumyajeet_Dutta.png', },
+  { id: 18, name: 'Pinkesh Biswas', category: 'TEAM CAPTAIN', position: 'DEFENDER, MIDFIELDER', image: 'Captains/01_Thunderbolts_FC_Pinakesh_Biswas.png', },
+  { id: 19, name: 'Tamoghna Nag Chaudhuri', category: 'TEAM CAPTAIN', position: 'Forward', image: 'Captains/02_Weekend_Turf_Friends_Tamoghna_Nag_Chaudhuri.png', },
+  { id: 20, name: 'Debangan Basu', category: 'TEAM CAPTAIN', position: 'Defender', image: 'Captains/04_Real_Invictus_FC_Debangan_Basu.png', },
 ];
 
 const EMPTY_STATS = {
@@ -130,9 +134,9 @@ function RankingRow({ player, rank, type }) {
       className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 bg-white rounded-xl border border-slate-100 hover:border-red-200 hover:shadow-md transition-all"
     >
       <div className={`w-9 h-9 shrink-0 rounded-full flex items-center justify-center font-black ${rank === 1 ? 'bg-yellow-400 text-yellow-950'
-          : rank === 2 ? 'bg-slate-300 text-slate-800'
-            : rank === 3 ? 'bg-orange-300 text-orange-950'
-              : 'bg-slate-100 text-slate-600'
+        : rank === 2 ? 'bg-slate-300 text-slate-800'
+          : rank === 3 ? 'bg-orange-300 text-orange-950'
+            : 'bg-slate-100 text-slate-600'
         }`}>
         {rank <= 3 ? <Medal size={18} /> : rank}
       </div>

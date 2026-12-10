@@ -11,7 +11,7 @@ const NAV_LINKS = [
   { label: 'TEAMS', href: '#teams' },
   { label: 'SPONSORS', href: '#sponsors' },
   { label: 'AWARDS', href: '#awards' },
-  { label: 'NEWS', href: '#news' },
+  { label: 'STATISTICS', href: '#news' },
   { label: 'CAPTAINS', href: '#captains' },
   { label: 'CONTACT', href: '#contact' },
   { label: 'PLAYERS', href: '#auction' },
