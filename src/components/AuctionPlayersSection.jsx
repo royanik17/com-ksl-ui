@@ -26,10 +26,10 @@ const AUCTION_PLAYERS = {
         },
         {
             id: 2,
-            name: 'Shantam Bose',
+            name: 'Debargha Raha',
             category: 'GOALKEEPER',
             position: 'Goalkeeper',
-            image: 'Captains/AuctionPlayers/goalkeepers/Shantam_GK.png',
+            image: 'Captains/AuctionPlayers/goalkeepers/Debargha_GK.png',
         },
         {
             id: 3,
@@ -90,7 +90,7 @@ const AUCTION_PLAYERS = {
             id: 10,
             name: 'Srinjoy Nandy',
             category: 'POOL PLAYER',
-            position: 'Forward AND All-rounder',
+            position: 'All-rounder',
             image: 'Captains/AuctionPlayers/other/Srinjoy_P.png',
         },
         {
@@ -123,17 +123,17 @@ const AUCTION_PLAYERS = {
         },
         {
             id: 15,
-            name: 'Comming Soon',
-            category: 'OTHER PLAYER',
-            position: '',
-            image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=700&auto=format&fit=crop&q=85',
+            name: 'Shantam Bose',
+            category: 'POOL PLAYER',
+            position: 'Defender',
+            image: 'Captains/AuctionPlayers/other/Shantam_P.png',
         },
         {
             id: 16,
-            name: 'Comming Soon',
-            category: 'OTHER PLAYER',
-            position: '',
-            image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=700&auto=format&fit=crop&q=85',
+            name: 'Soham Paul',
+            category: 'POOL PLAYER',
+            position: 'All-rounder',
+            image: 'Captains/AuctionPlayers/other/Soham_P.png',
         }
 
     ],
@@ -162,7 +162,7 @@ const CATEGORIES = [
     },
     {
         id: 'others',
-        title: 'OTHER PLAYERS',
+        title: 'POOL PLAYERS',
         subtitle: 'THE TALENT POOL',
         icon: Users,
         players: AUCTION_PLAYERS.others,
