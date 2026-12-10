@@ -167,7 +167,7 @@ function StadiumBracket() {
             {/* Title */}
             <path d="M0 0 H630 L610 58 H0Z" fill="#102e58" opacity=".9" />
             <text x="35" y="40" fill="#ffffff" fontSize="29" fontWeight="900">
-                6-MATCH TOURNAMENT FLOWCHART
+                6-MATCH TOURNAMENT
             </text>
 
             {/* ROUND 1 CONTAINER */}
