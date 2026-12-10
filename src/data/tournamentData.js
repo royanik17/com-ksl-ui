@@ -19,14 +19,14 @@ export const TOURNAMENT_INFO = {
   venue: 'RR TURF',
   venueAddress: 'G.T. Road, Konnagar, Hooghly, West Bengal 712235',
   organizer: 'Konnagar Super League Organizing Committee',
-  contactEmail: '01anikroy04@gmail.com',
+  contactEmail: 'konnagarsuperleague@gmail.com',
   contactPhone: '+91 6291175322',
   whatsappNumber: '6291175322',
 
   social: {
     facebook: 'https://facebook.com',
-    instagram: 'https://instagram.com',
-    youtube: 'https://youtube.com',
+    instagram: 'https://www.instagram.com/ksl2_026',
+    youtube: 'https://www.youtube.com/@konnogarsuperleague',
   },
 };
 
