@@ -13,6 +13,7 @@ import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
 import CaptainSection from './components/CaptainSection';
 import AuctionPlayersSection from './components/AuctionPlayersSection';
+import AuctionAnnouncement from './components/AuctionAnnouncement';
 
 export default function App() {
   const [registerOpen, setRegisterOpen] = useState(false);
@@ -28,6 +29,7 @@ export default function App() {
           <VisionSection />
           <TeamsSection />
           <CaptainSection />
+          <AuctionAnnouncement />
           <AuctionPlayersSection />
           <SponsorsSection onBecomeSponsor={() => setEnquiryType('Sponsorship Enquiry')} />
           <HighlightsSection />

@@ -1,5 +1,12 @@
-// Easy-to-update configuration file for Konnagar Super League 2026 (KSL 2026)
-// Update team names/logos, sponsor details, dates, and news updates here at any time.
+
+// ==================================================
+// KONNAGAR SUPER LEAGUE 2026
+// CENTRAL TOURNAMENT CONFIGURATION
+// ==================================================
+
+// --------------------------------------------------
+// TOURNAMENT INFORMATION
+// --------------------------------------------------
 
 export const TOURNAMENT_INFO = {
   name: 'KONNAGAR SUPER LEAGUE 2026',
@@ -15,12 +22,18 @@ export const TOURNAMENT_INFO = {
   contactEmail: '01anikroy04@gmail.com',
   contactPhone: '+91 6291175322',
   whatsappNumber: '6291175322',
+
   social: {
     facebook: 'https://facebook.com',
     instagram: 'https://instagram.com',
     youtube: 'https://youtube.com',
   },
 };
+
+
+// --------------------------------------------------
+// TOURNAMENT MISSION
+// --------------------------------------------------
 
 export const MISSION_ITEMS = [
   {
@@ -50,31 +63,83 @@ export const MISSION_ITEMS = [
   },
 ];
 
-// Easily replace `name`, `logo`, `status`, and `announced: true` when teams are finalized.
+
+// --------------------------------------------------
+// PARTICIPATING TEAMS
+// --------------------------------------------------
+
 export const PARTICIPATING_TEAMS = [
-  { id: 1, slotLabel: 'FRANCHISE 01', name: 'GOLDEN PANTHER', status: 'TEAM ANNOUNCEMENT PENDING', logo: "/images/Team/GOLDEN PANTHER FC.jpeg", announced: false },
-  { id: 2, slotLabel: 'FRANCHISE 02', name: 'THUNDERBOLTS FC', status: 'TEAM ANNOUNCEMENT PENDING', logo: "/images/Team/THUNDERBOLTS FC.jpeg", announced: false },
-  { id: 3, slotLabel: 'FRANCHISE 03', name: 'WEEKEND TURF FRIENDS', status: 'TEAM ANNOUNCEMENT PENDING', logo: "/images/Team/WEEKEND TURF FRIENDS LOGO.jpeg", announced: false },
-  { id: 4, slotLabel: 'FRANCHISE 04', name: 'REAL INVICTUS FC', status: 'TEAM ANNOUNCEMENT PENDING', logo: "/images/Team/REAL INVICTUS LOGO.jpeg", announced: false }
+  {
+    id: 1,
+    slotLabel: 'FRANCHISE 01',
+    name: 'GOLDEN PANTHER',
+    status: 'TEAM ANNOUNCEMENT PENDING',
+    logo: '/images/Team/GOLDEN PANTHER FC.jpeg',
+    announced: false,
+  },
+  {
+    id: 2,
+    slotLabel: 'FRANCHISE 02',
+    name: 'THUNDERBOLTS FC',
+    status: 'TEAM ANNOUNCEMENT PENDING',
+    logo: '/images/Team/THUNDERBOLTS FC.jpeg',
+    announced: false,
+  },
+  {
+    id: 3,
+    slotLabel: 'FRANCHISE 03',
+    name: 'WEEKEND TURF FRIENDS',
+    status: 'TEAM ANNOUNCEMENT PENDING',
+    logo: '/images/Team/WEEKEND TURF FRIENDS LOGO.jpeg',
+    announced: false,
+  },
+  {
+    id: 4,
+    slotLabel: 'FRANCHISE 04',
+    name: 'REAL INVICTUS FC',
+    status: 'TEAM ANNOUNCEMENT PENDING',
+    logo: '/images/Team/REAL INVICTUS LOGO.jpeg',
+    announced: false,
+  },
 ];
 
-// Easily add company names, logos, and URLs inside `slots` when sponsors are confirmed.
+
+// --------------------------------------------------
+// SPONSOR CATEGORIES
+// Only confirmed sponsors are displayed.
+// --------------------------------------------------
+
 export const SPONSOR_CATEGORIES = [
   {
     id: 'title',
     category: 'Title Sponsor',
     tierSize: 'lg',
     slots: [
-      { id: 't-1', brandName: "SSR FITNESS", logoUrl: "/images/Sponsor/SSR LOGO.jpeg", placeholderTitle: 'SSR FITNESS', placeholderSub: 'SSR FITNESS' },
+      {
+        id: 't-1',
+        brandName: 'SSR FITNESS',
+        logoUrl: '/images/Sponsor/SSR LOGO.jpeg',
+        placeholderTitle: 'SSR FITNESS',
+        placeholderSub: 'TITLE SPONSOR',
+      },
     ],
   },
+];
+
+/*
+----------------------------------------------------
+FUTURE SPONSOR CATEGORIES
+Uncomment and add sponsors when officially confirmed.
+----------------------------------------------------
+
+export const FUTURE_SPONSOR_CATEGORIES = [
   {
     id: 'powered-by',
     category: 'Powered By Sponsor',
     tierSize: 'md',
     slots: [
-      { id: 'p-1', brandName: null, logoUrl: null, placeholderTitle: 'YOUR BRAND HERE', placeholderSub: 'SPONSOR ANNOUNCEMENT COMING SOON' },
-      { id: 'p-2', brandName: null, logoUrl: null, placeholderTitle: 'YOUR BRAND HERE', placeholderSub: 'SPONSOR ANNOUNCEMENT COMING SOON' },
+      { id: 'p-1', brandName: null, logoUrl: null },
+      { id: 'p-2', brandName: null, logoUrl: null },
     ],
   },
   {
@@ -82,9 +147,9 @@ export const SPONSOR_CATEGORIES = [
     category: 'Associate Sponsors',
     tierSize: 'sm',
     slots: [
-      { id: 'a-1', brandName: null, logoUrl: null, placeholderTitle: 'YOUR BRAND HERE', placeholderSub: 'SPONSOR ANNOUNCEMENT COMING SOON' },
-      { id: 'a-2', brandName: null, logoUrl: null, placeholderTitle: 'YOUR BRAND HERE', placeholderSub: 'SPONSOR ANNOUNCEMENT COMING SOON' },
-      { id: 'a-3', brandName: null, logoUrl: null, placeholderTitle: 'YOUR BRAND HERE', placeholderSub: 'SPONSOR ANNOUNCEMENT COMING SOON' },
+      { id: 'a-1', brandName: null, logoUrl: null },
+      { id: 'a-2', brandName: null, logoUrl: null },
+      { id: 'a-3', brandName: null, logoUrl: null },
     ],
   },
   {
@@ -92,9 +157,9 @@ export const SPONSOR_CATEGORIES = [
     category: 'Official Partners',
     tierSize: 'sm',
     slots: [
-      { id: 'o-1', brandName: null, logoUrl: null, placeholderTitle: 'YOUR BRAND HERE', placeholderSub: 'SPONSOR ANNOUNCEMENT COMING SOON' },
-      { id: 'o-2', brandName: null, logoUrl: null, placeholderTitle: 'YOUR BRAND HERE', placeholderSub: 'SPONSOR ANNOUNCEMENT COMING SOON' },
-      { id: 'o-3', brandName: null, logoUrl: null, placeholderTitle: 'YOUR BRAND HERE', placeholderSub: 'SPONSOR ANNOUNCEMENT COMING SOON' },
+      { id: 'o-1', brandName: null, logoUrl: null },
+      { id: 'o-2', brandName: null, logoUrl: null },
+      { id: 'o-3', brandName: null, logoUrl: null },
     ],
   },
   {
@@ -102,8 +167,8 @@ export const SPONSOR_CATEGORIES = [
     category: 'Sports Partners',
     tierSize: 'sm',
     slots: [
-      { id: 's-1', brandName: null, logoUrl: null, placeholderTitle: 'YOUR BRAND HERE', placeholderSub: 'SPONSOR ANNOUNCEMENT COMING SOON' },
-      { id: 's-2', brandName: null, logoUrl: null, placeholderTitle: 'YOUR BRAND HERE', placeholderSub: 'SPONSOR ANNOUNCEMENT COMING SOON' },
+      { id: 's-1', brandName: null, logoUrl: null },
+      { id: 's-2', brandName: null, logoUrl: null },
     ],
   },
   {
@@ -111,125 +176,158 @@ export const SPONSOR_CATEGORIES = [
     category: 'Media Partners',
     tierSize: 'sm',
     slots: [
-      { id: 'm-1', brandName: null, logoUrl: null, placeholderTitle: 'YOUR BRAND HERE', placeholderSub: 'SPONSOR ANNOUNCEMENT COMING SOON' },
-      { id: 'm-2', brandName: null, logoUrl: null, placeholderTitle: 'YOUR BRAND HERE', placeholderSub: 'SPONSOR ANNOUNCEMENT COMING SOON' },
+      { id: 'm-1', brandName: null, logoUrl: null },
+      { id: 'm-2', brandName: null, logoUrl: null },
     ],
   },
 ];
+*/
+
+
+// --------------------------------------------------
+// TOURNAMENT HIGHLIGHTS
+// --------------------------------------------------
 
 export const TOURNAMENT_HIGHLIGHTS = [
   {
     id: 'auction',
     title: 'Player Auction',
     tag: 'Draft Night',
-    description: 'Franchises battle in a high-energy auction room to build balanced, championship-ready squads.',
+    description:
+      'Franchises battle in a high-energy auction room to build balanced, championship-ready squads.',
     image: '/images/auction-stage.jpg',
   },
   {
     id: 'teams',
     title: 'Team Announcements',
     tag: 'Franchises',
-    description: 'Grand unveiling of participating clubs, team crests, captains, and official matchday jerseys.',
+    description:
+      'Grand unveiling of participating clubs, team crests, captains, and official matchday jerseys.',
     image: '/images/ksl-official-logo.jpg',
   },
   {
     id: 'fixtures',
     title: 'Tournament Fixtures',
     tag: 'Schedule',
-    description: 'Action-packed group stage clashes and knockout showdowns under evening stadium lights.',
+    description:
+      'Action-packed group stage clashes and knockout showdowns under evening stadium lights.',
     image: '/images/stadium-hero.jpg',
   },
   {
     id: 'matches',
     title: 'Exciting Matches',
     tag: 'Floodlit Action',
-    description: 'Fast-paced competitive football featuring Konnagar’s finest strikers, midfielders, and keepers.',
+    description:
+      'Fast-paced competitive football featuring Konnagar’s finest strikers, midfielders, and keepers.',
     image: '/images/match-night.jpg',
   },
   {
     id: 'final',
     title: 'Championship Final',
     tag: 'Grand Finale',
-    description: 'Two finalists collide under the floodlights with the entire town cheering for the crown.',
+    description:
+      'Two finalists collide under the floodlights with the entire town cheering for the crown.',
     image: '/images/player-action.jpg',
   },
   {
     id: 'ceremony',
     title: 'Award Ceremony',
     tag: 'Golden Honours',
-    description: 'Celebrating champions, Golden Boot, Best Goalkeeper, and standout performers of KSL 2026.',
+    description:
+      'Celebrating champions, Golden Boot, Best Goalkeeper, and standout performers of KSL 2026.',
     image: '/images/ksl-trophy.jpg',
   },
 ];
+
+
+// --------------------------------------------------
+// AWARDS
+// --------------------------------------------------
 
 export const AWARDS_LIST = [
   {
     id: 'champion',
     title: 'Champion Team',
     badge: 'Grand Trophy',
-    description: 'Awarded to the ultimate winners of Konnagar Super League 2026.',
+    description:
+      'Awarded to the ultimate winners of Konnagar Super League 2026.',
   },
   {
     id: 'runner-up',
     title: 'Runner-up Team',
     badge: 'Finalist Honour',
-    description: 'Honouring the resilient runners-up who fought to the final whistle.',
+    description:
+      'Honouring the resilient runners-up who fought to the final whistle.',
   },
   {
     id: 'golden-boot',
     title: 'Golden Boot',
     badge: 'Top Goalscorer',
-    description: 'Presented to the deadliest finisher with the highest tournament goal tally.',
+    description:
+      'Presented to the deadliest finisher with the highest tournament goal tally.',
   },
   {
     id: 'best-gk',
     title: 'Best Goalkeeper',
     badge: 'Golden Glove',
-    description: 'Celebrating the shot-stopper with unmatched saves and clean sheets.',
+    description:
+      'Celebrating the shot-stopper with unmatched saves and clean sheets.',
   },
   {
     id: 'pot',
     title: 'Player of the Tournament',
     badge: 'KSL 2026 MVP',
-    description: 'The most influential all-round performer across the entire competition.',
+    description:
+      'The most influential all-round performer across the entire competition.',
   },
   {
     id: 'motm',
     title: 'Man of the Match',
     badge: 'Every Fixture',
-    description: 'Recognising the decisive match-winner after every single KSL 2026 clash.',
+    description:
+      'Recognising the decisive match-winner after every single KSL 2026 clash.',
   },
 ];
+
+
+// --------------------------------------------------
+// NEWS & ANNOUNCEMENTS
+// --------------------------------------------------
 
 export const NEWS_UPDATES = [
   {
     id: 'reg',
     category: 'Tournament Registration Updates',
     headline: 'UPDATES COMING SOON',
-    detail: 'Player registration dates, trial venues, and auction pool guidelines will be published shortly.',
+    detail:
+      'Player registration dates, trial venues, and auction pool guidelines will be published shortly.',
   },
   {
     id: 'teams',
     category: 'Team Announcements',
     headline: 'UPDATES COMING SOON',
-    detail: 'Official franchise reveals, team crests, and squad captains will be announced soon.',
+    detail:
+      'Official franchise reveals, team crests, and squad captains will be announced soon.',
   },
   {
     id: 'sponsors',
     category: 'Sponsor Announcements',
     headline: 'UPDATES COMING SOON',
-    detail: 'Title Sponsor, Powered By, and Official KSL 2026 partners are being finalized.',
+    detail:
+      'Title Sponsor, Powered By, and Official KSL 2026 partners are being finalized.',
   },
   {
     id: 'fixtures',
     category: 'Fixture Announcements',
     headline: 'UPDATES COMING SOON',
-    detail: 'Complete group-stage schedule and knockout match timings will go live soon.',
+    detail:
+      'Complete group-stage schedule and knockout match timings will go live soon.',
   },
   {
     id: 'matches',
     category: 'Match Updates',
     headline: 'UPDATES COMING SOON',
-    detail: 'Matchday previews, kickoff alerts, and official post-match stories will appear here.',
+    detail:
+      'Matchday previews, kickoff alerts, and official post-match stories will appear here.',
   },
 ];

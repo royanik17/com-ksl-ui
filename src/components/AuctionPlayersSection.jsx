@@ -129,7 +129,7 @@ const AUCTION_PLAYERS = {
             image: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=700&auto=format&fit=crop&q=85',
         },
         {
-            id: 15,
+            id: 16,
             name: 'Comming Soon',
             category: 'OTHER PLAYER',
             position: '',
