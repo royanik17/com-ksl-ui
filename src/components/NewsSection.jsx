@@ -537,29 +537,50 @@ export default function NewsSection() {
                       </span>
                     </div>
 
+
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                       {matchStatItems.map((item) => {
-                        const Icon = item.icon;
-                        const isCard = item.label.includes('Card');
-                        const cardColor = item.label === 'Yellow Cards'
-                          ? 'border-yellow-200 bg-yellow-50 text-yellow-700'
-                          : item.label === 'Red Cards'
-                            ? 'border-red-200 bg-red-50 text-red-700'
-                            : 'border-slate-100 bg-slate-50 text-slate-700';
+                        const isYellowCard = item.label === 'Yellow Cards';
+                        const isRedCard = item.label === 'Red Cards';
+                        const isCard = isYellowCard || isRedCard;
 
                         return (
-                          <div key={item.label} className={`rounded-xl border p-3 ${isCard ? cardColor : 'border-slate-100 bg-slate-50'}`}>
+                          <div
+                            key={item.label}
+                            className={`rounded-2xl border p-4 transition-all hover:-translate-y-1 ${isYellowCard
+                              ? 'border-amber-200 bg-amber-50'
+                              : isRedCard
+                                ? 'border-red-200 bg-red-50'
+                                : 'border-slate-100 bg-slate-50'
+                              }`}
+                          >
                             <div className="flex items-center justify-between gap-2">
-                              <Icon size={16} className={isCard ? '' : 'text-[#DC0808]'} />
-                              <span className="text-2xl font-black tabular-nums">{item.value}</span>
+                              {isYellowCard ? (
+                                <span className="text-2xl" role="img" aria-label="Yellow card">🟨</span>
+                              ) : isRedCard ? (
+                                <span className="text-2xl" role="img" aria-label="Red card">🟥</span>
+                              ) : (
+                                <item.icon size={19} className="text-[#DC0808]" />
+                              )}
+
+                              <span className={`text-3xl font-black tabular-nums ${isYellowCard
+                                ? 'text-amber-700'
+                                : isRedCard
+                                  ? 'text-red-700'
+                                  : 'text-slate-900'
+                                }`}>
+                                {item.value}
+                              </span>
                             </div>
-                            <p className="mt-2 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+
+                            <p className="mt-3 text-[10px] sm:text-xs font-extrabold uppercase tracking-wider text-slate-500">
                               {item.label}
                             </p>
                           </div>
                         );
                       })}
                     </div>
+
 
                     <p className="mt-5 text-center text-[10px] text-slate-400">
                       Statistics refresh automatically every 30 seconds.
