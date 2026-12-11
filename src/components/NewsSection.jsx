@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Trophy, Target, Shield, Users, Search, Medal,
-  Handshake, Activity, Award, RefreshCw, AlertCircle,
+  Handshake, Activity, Award, RefreshCw, AlertCircle, X, CalendarDays,
 } from 'lucide-react';
 
 // Keep this player directory in sync with the official KSL auction player list.
@@ -33,6 +33,7 @@ const PLAYERS = [
 const EMPTY_STATS = {
   goals: 0, assists: 0, matches: 0,
   cleanSheets: 0, saves: 0, goalsConceded: 0,
+  yellowCards: 0, redCards: 0,
 };
 
 const RANKING_TABS = [
@@ -60,6 +61,8 @@ function makeStatsMap(rows) {
       cleanSheets: Math.max(0, Number(row.cleanSheets) || 0),
       saves: Math.max(0, Number(row.saves) || 0),
       goalsConceded: Math.max(0, Number(row.goalsConceded) || 0),
+      yellowCards: Math.max(0, Number(row.yellowCards) || 0),
+      redCards: Math.max(0, Number(row.redCards) || 0),
       team: String(row.team || ''),
     };
   }
@@ -166,6 +169,7 @@ export default function NewsSection() {
   const [statsLoading, setStatsLoading] = useState(true);
   const [statsError, setStatsError] = useState('');
   const [lastUpdated, setLastUpdated] = useState('');
+  const [selectedPlayer, setSelectedPlayer] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -219,8 +223,24 @@ export default function NewsSection() {
 
   const currentTab = RANKING_TABS.find((tab) => tab.id === activeTab);
   const hasMatchData = Object.values(playerStats).some((stats) =>
-    stats.goals || stats.assists || stats.cleanSheets || stats.saves || stats.goalsConceded || stats.matches
+    stats.goals || stats.assists || stats.matches || stats.cleanSheets ||
+    stats.saves || stats.goalsConceded || stats.yellowCards || stats.redCards
   );
+
+  const selectedPlayerStats = selectedPlayer
+    ? { ...EMPTY_STATS, ...(playerStats[selectedPlayer.id] || {}) }
+    : null;
+
+  const matchStatItems = selectedPlayerStats ? [
+    { label: 'Matches Played', value: selectedPlayerStats.matches, icon: CalendarDays },
+    { label: 'Goals', value: selectedPlayerStats.goals, icon: Target },
+    { label: 'Assists', value: selectedPlayerStats.assists, icon: Handshake },
+    { label: 'Clean Sheets', value: selectedPlayerStats.cleanSheets, icon: Shield },
+    { label: 'Saves', value: selectedPlayerStats.saves, icon: Activity },
+    { label: 'Goals Conceded', value: selectedPlayerStats.goalsConceded, icon: Target },
+    { label: 'Yellow Cards', value: selectedPlayerStats.yellowCards, icon: Award },
+    { label: 'Red Cards', value: selectedPlayerStats.redCards, icon: Award },
+  ] : [];
 
   const summary = [
     { label: 'TOTAL PLAYERS', value: PLAYERS.length, icon: Users },
@@ -419,7 +439,17 @@ export default function NewsSection() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                   transition={{ delay: index * 0.025 }}
-                  className="ksl-white-card group overflow-hidden rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:border-red-200 transition-all"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setSelectedPlayer(player)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      setSelectedPlayer(player);
+                    }
+                  }}
+                  aria-label={`View match statistics for ${player.name}`}
+                  className="ksl-white-card group cursor-pointer overflow-hidden rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:border-red-200 hover:-translate-y-1 transition-all focus:outline-none focus:ring-2 focus:ring-red-500"
                 >
                   <div className="relative aspect-[4/4.5] bg-slate-100 overflow-hidden">
                     <PlayerImage player={player} className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500" />
@@ -435,11 +465,110 @@ export default function NewsSection() {
                   <div className="p-3 sm:p-4 space-y-1">
                     <h4 className="font-extrabold text-slate-900 text-sm sm:text-base leading-tight">{player.name}</h4>
                     <p className="text-[10px] sm:text-xs text-slate-500 font-medium">{player.position}</p>
+                    <p className="pt-2 text-[9px] font-extrabold tracking-wider text-[#DC0808] uppercase">View Match Stats →</p>
                   </div>
                 </motion.div>
               ))}
             </AnimatePresence>
           </motion.div>
+
+          <AnimatePresence>
+            {selectedPlayer && selectedPlayerStats && (
+              <motion.div
+                className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/75 p-3 sm:p-6"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onMouseDown={(event) => {
+                  if (event.target === event.currentTarget) setSelectedPlayer(null);
+                }}
+              >
+                <motion.div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="ksl-player-stats-title"
+                  initial={{ opacity: 0, y: 24, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 16, scale: 0.98 }}
+                  className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white shadow-2xl"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPlayer(null)}
+                    aria-label="Close player statistics"
+                    className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-700 hover:bg-red-50 hover:text-red-600"
+                  >
+                    <X size={19} />
+                  </button>
+
+                  <div className="bg-slate-950 p-5 sm:p-7 text-white">
+                    <div className="flex items-center gap-4 pr-10">
+                      <PlayerImage
+                        player={selectedPlayer}
+                        className="h-20 w-20 sm:h-24 sm:w-24 rounded-xl border-2 border-white/20 bg-white/10"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-[10px] font-extrabold tracking-[0.2em] text-red-300 uppercase">
+                          Official Squad Directory
+                        </p>
+                        <h3 id="ksl-player-stats-title" className="mt-1 text-xl sm:text-2xl font-black leading-tight">
+                          {selectedPlayer.name}
+                        </h3>
+                        <p className="mt-1 text-xs text-slate-300">
+                          {selectedPlayer.category} · {selectedPlayer.position}
+                        </p>
+                        {selectedPlayerStats.team && (
+                          <p className="mt-1 text-xs font-bold text-yellow-300">
+                            {selectedPlayerStats.team}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="p-5 sm:p-7">
+                    <div className="mb-4 flex items-center justify-between gap-3">
+                      <div>
+                        <h4 className="font-black text-slate-900">KSL 2026 Match Statistics</h4>
+                        <p className="mt-1 text-xs text-slate-500">Live values from the official PlayerStats Google Sheet.</p>
+                      </div>
+                      <span className="rounded-full bg-red-50 px-3 py-1 text-[9px] font-extrabold tracking-wider text-red-600">
+                        PLAYER #{String(selectedPlayer.id).padStart(2, '0')}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      {matchStatItems.map((item) => {
+                        const Icon = item.icon;
+                        const isCard = item.label.includes('Card');
+                        const cardColor = item.label === 'Yellow Cards'
+                          ? 'border-yellow-200 bg-yellow-50 text-yellow-700'
+                          : item.label === 'Red Cards'
+                            ? 'border-red-200 bg-red-50 text-red-700'
+                            : 'border-slate-100 bg-slate-50 text-slate-700';
+
+                        return (
+                          <div key={item.label} className={`rounded-xl border p-3 ${isCard ? cardColor : 'border-slate-100 bg-slate-50'}`}>
+                            <div className="flex items-center justify-between gap-2">
+                              <Icon size={16} className={isCard ? '' : 'text-[#DC0808]'} />
+                              <span className="text-2xl font-black tabular-nums">{item.value}</span>
+                            </div>
+                            <p className="mt-2 text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                              {item.label}
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <p className="mt-5 text-center text-[10px] text-slate-400">
+                      Statistics refresh automatically every 30 seconds.
+                    </p>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {filteredPlayers.length === 0 && (
             <div className="text-center py-12 bg-slate-50 rounded-2xl">

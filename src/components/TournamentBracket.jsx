@@ -3,10 +3,10 @@ import { motion } from 'framer-motion';
 import { Trophy, Target, GitBranch } from 'lucide-react';
 
 const TEAMS = {
-    red: { name: 'GOLDEN PANTHER FC', color: '#ff514b' },
-    green: { name: 'THUNDERBOLTS FC', color: '#35df65' },
-    yellow: { name: 'WEEKEND TURF FRIENDS', color: '#ffe13b' },
-    blue: { name: 'REAL INVICTUS FC', color: '#409cff' },
+    red: { name: 'TO BE ANNOUNCED', color: '#ff514b' },
+    green: { name: 'TO BE ANNOUNCED', color: '#35df65' },
+    yellow: { name: 'TO BE ANNOUNCED', color: '#ffe13b' },
+    blue: { name: 'TO BE ANNOUNCED', color: '#409cff' },
 };
 
 function FlowLine({ d, type = 'winner' }) {
