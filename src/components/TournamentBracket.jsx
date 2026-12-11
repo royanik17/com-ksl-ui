@@ -1,61 +1,285 @@
 
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Trophy, Target, GitBranch } from 'lucide-react';
+import { Trophy, Target, GitBranch, RefreshCw, AlertCircle } from 'lucide-react';
 
-const TEAMS = {
-    red: { name: 'TO BE ANNOUNCED', color: '#ff514b' },
-    green: { name: 'TO BE ANNOUNCED', color: '#35df65' },
-    yellow: { name: 'TO BE ANNOUNCED', color: '#ffe13b' },
-    blue: { name: 'TO BE ANNOUNCED', color: '#409cff' },
+const FIXTURES_API_URL = '/api/fixtures';
+const REFRESH_INTERVAL = 30000;
+
+const INITIAL_TEAMS = {
+    red: { name: 'Red', color: '#ff514b' },
+    green: { name: 'Green', color: '#35df65' },
+    yellow: { name: 'Yellow', color: '#ffd43b' },
+    blue: { name: 'Blue', color: '#398cff' },
 };
 
-function FlowLine({ d, type = 'winner' }) {
-    const color = type === 'winner' ? '#39ed64' : '#ff503d';
+const DEFAULT_FIXTURES = [
+    { matchId: 'M1', round: 'Initial', teamA: 'Red', teamB: 'Green', scoreA: '', scoreB: '', penaltyA: '', penaltyB: '', status: 'Upcoming' },
+    { matchId: 'M2', round: 'Initial', teamA: 'Yellow', teamB: 'Blue', scoreA: '', scoreB: '', penaltyA: '', penaltyB: '', status: 'Upcoming' },
+    { matchId: 'M3', round: 'Elimination', teamA: 'Loser of Match 1', teamB: 'Loser of Match 2', scoreA: '', scoreB: '', penaltyA: '', penaltyB: '', status: 'Upcoming' },
+    { matchId: 'M4', round: 'Winners', teamA: 'Winner of Match 1', teamB: 'Winner of Match 2', scoreA: '', scoreB: '', penaltyA: '', penaltyB: '', status: 'Upcoming' },
+    { matchId: 'M5', round: 'Playoff', teamA: 'Loser of Match 4', teamB: 'Winner of Match 3', scoreA: '', scoreB: '', penaltyA: '', penaltyB: '', status: 'Upcoming' },
+    { matchId: 'M6', round: 'Final', teamA: 'Winner of Match 4', teamB: 'Winner of Match 5', scoreA: '', scoreB: '', penaltyA: '', penaltyB: '', status: 'Upcoming' },
+];
+
+function cleanValue(value) {
+    if (value === null || value === undefined) return '';
+    return String(value).trim();
+}
+
+function normalizeFixture(row) {
+    return {
+        matchId: cleanValue(row.matchId ?? row.MatchID ?? row.matchID),
+        round: cleanValue(row.round ?? row.Round),
+        teamA: cleanValue(row.teamA ?? row.TeamA),
+        teamB: cleanValue(row.teamB ?? row.TeamB),
+        scoreA: cleanValue(row.scoreA ?? row.ScoreA),
+        scoreB: cleanValue(row.scoreB ?? row.ScoreB),
+        penaltyA: cleanValue(row.penaltyA ?? row.PenaltyA),
+        penaltyB: cleanValue(row.penaltyB ?? row.PenaltyB),
+        status: cleanValue(row.status ?? row.Status) || 'Upcoming',
+    };
+}
+
+function numeric(value) {
+    if (value === '' || value === null || value === undefined) return null;
+    const result = Number(value);
+    return Number.isFinite(result) ? result : null;
+}
+
+function isCompleted(match) {
+    return String(match.status).toLowerCase() === 'completed';
+}
+
+function getResult(match) {
+    if (!match || !isCompleted(match)) return null;
+
+    const scoreA = numeric(match.scoreA);
+    const scoreB = numeric(match.scoreB);
+
+    if (scoreA === null || scoreB === null) return null;
+
+    if (scoreA > scoreB) return { winner: match.teamA, loser: match.teamB };
+    if (scoreB > scoreA) return { winner: match.teamB, loser: match.teamA };
+
+    // Penalty shootout is used only when regular-time scores are tied.
+    const penaltyA = numeric(match.penaltyA);
+    const penaltyB = numeric(match.penaltyB);
+
+    if (penaltyA === null || penaltyB === null || penaltyA === penaltyB) {
+        return null;
+    }
+
+    return penaltyA > penaltyB
+        ? { winner: match.teamA, loser: match.teamB }
+        : { winner: match.teamB, loser: match.teamA };
+}
+
+function resolveFixtures(sourceFixtures) {
+    const sourceMap = new Map(
+        sourceFixtures.map((match) => [match.matchId.toUpperCase(), match])
+    );
+
+    const fixtures = DEFAULT_FIXTURES.map((fallback) => ({
+        ...fallback,
+        ...(sourceMap.get(fallback.matchId) || {}),
+    }));
+
+    const byId = Object.fromEntries(fixtures.map((match) => [match.matchId, match]));
+
+    const result1 = getResult(byId.M1);
+    const result2 = getResult(byId.M2);
+    const result3 = getResult(byId.M3);
+    const result4 = getResult(byId.M4);
+    const result5 = getResult(byId.M5);
+
+    const resolved = {
+        M1: { ...byId.M1 },
+        M2: { ...byId.M2 },
+        M3: {
+            ...byId.M3,
+            teamA: result1?.loser || 'Loser of Match 1',
+            teamB: result2?.loser || 'Loser of Match 2',
+        },
+        M4: {
+            ...byId.M4,
+            teamA: result1?.winner || 'Winner of Match 1',
+            teamB: result2?.winner || 'Winner of Match 2',
+        },
+        M5: {
+            ...byId.M5,
+            teamA: result4?.loser || 'Loser of Match 4',
+            teamB: result3?.winner || 'Winner of Match 3',
+        },
+        M6: {
+            ...byId.M6,
+            teamA: result4?.winner || 'Winner of Match 4',
+            teamB: result5?.winner || 'Winner of Match 5',
+        },
+    };
+
+    const finalResult = getResult(resolved.M6);
+    const thirdPlace = result5?.loser || 'TBD';
+    const fourthPlace = result3?.loser || 'TBD';
+
+    return {
+        fixtures: resolved,
+        champion: finalResult?.winner || 'TBD',
+        thirdPlace,
+        fourthPlace,
+    };
+}
+
+function displayScore(match) {
+    if (!match || !['live', 'completed'].includes(String(match.status).toLowerCase())) {
+        return '—';
+    }
+
+    const a = numeric(match.scoreA);
+    const b = numeric(match.scoreB);
+
+    if (a === null || b === null) return '—';
+    return `${a} - ${b}`;
+}
+
+function MatchCard({ match, x, y, width = 280, height = 152 }) {
+    const status = String(match.status || 'Upcoming').toLowerCase();
+    const live = status === 'live';
+    const completed = status === 'completed';
+    const showScore = live || completed;
+
+    const scoreA = numeric(match.scoreA);
+    const scoreB = numeric(match.scoreB);
+    const penaltyA = numeric(match.penaltyA);
+    const penaltyB = numeric(match.penaltyB);
+    const tied = completed && scoreA !== null && scoreA === scoreB;
+    const showPenalties = tied && penaltyA !== null && penaltyB !== null;
+
+    const teamA = match.teamA || 'To Be Announced';
+    const teamB = match.teamB || 'To Be Announced';
+
+    const winner = getResult(match)?.winner;
+
+    const teamLabel = (name) => {
+        if (name.length > 29) return `${name.slice(0, 27)}…`;
+        return name;
+    };
 
     return (
-        <g>
-            <path
-                d={d}
-                fill="none"
-                stroke={color}
-                strokeWidth="9"
-                opacity=".12"
-                filter="url(#glow)"
+        <g transform={`translate(${x}, ${y})`}>
+            <rect
+                width={width}
+                height={height}
+                rx="18"
+                fill="#0d223d"
+                stroke={live ? '#35df65' : completed ? '#facc15' : '#3288dc'}
+                strokeWidth="3"
             />
-            <path
-                d={d}
-                fill="none"
-                stroke={color}
-                strokeWidth="3.5"
-                strokeDasharray={type === 'loser' ? 'none' : undefined}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-            />
+
+            <text
+                x={width / 2}
+                y="29"
+                textAnchor="middle"
+                fill="#ffffff"
+                fontSize="20"
+                fontWeight="900"
+            >
+                {match.matchId}
+            </text>
+
+            <text
+                x={width - 13}
+                y="27"
+                textAnchor="end"
+                fill={live ? '#35df65' : completed ? '#facc15' : '#94a3b8'}
+                fontSize="11"
+                fontWeight="800"
+            >
+                {live ? 'LIVE' : completed ? 'COMPLETED' : 'UPCOMING'}
+            </text>
+
+            <line x1="14" y1="43" x2={width - 14} y2="43" stroke="#294563" />
+
+            {/* Team A row */}
+            <text
+                x="16"
+                y="70"
+                fill={winner === teamA ? '#35df65' : '#ffffff'}
+                fontSize="13"
+                fontWeight="800"
+            >
+                {teamLabel(teamA)}
+            </text>
+
+            <text
+                x={width - 17}
+                y="70"
+                textAnchor="end"
+                fill="#ffffff"
+                fontSize="18"
+                fontWeight="900"
+            >
+                {showScore && scoreA !== null ? scoreA : '—'}
+            </text>
+
+            {/* Team B row */}
+            <line x1="14" y1="84" x2={width - 14} y2="84" stroke="#294563" />
+
+            <text
+                x="16"
+                y="111"
+                fill={winner === teamB ? '#35df65' : '#ffffff'}
+                fontSize="13"
+                fontWeight="800"
+            >
+                {teamLabel(teamB)}
+            </text>
+
+            <text
+                x={width - 17}
+                y="111"
+                textAnchor="end"
+                fill="#ffffff"
+                fontSize="18"
+                fontWeight="900"
+            >
+                {showScore && scoreB !== null ? scoreB : '—'}
+            </text>
+
+            {showPenalties && (
+                <text
+                    x={width / 2}
+                    y="137"
+                    textAnchor="middle"
+                    fill="#facc15"
+                    fontSize="10"
+                    fontWeight="800"
+                >
+                    PENALTIES: {penaltyA} - {penaltyB}
+                </text>
+            )}
         </g>
     );
 }
 
-function FlowLabel({ x, y, text, type = 'winner' }) {
-    const color = type === 'winner' ? '#35df65' : '#ff5948';
-
+function FlowLabel({ x, y, text, color = '#35df65', width = 170 }) {
     return (
-        <g>
+        <g transform={`translate(${x}, ${y})`}>
             <rect
-                x={x}
-                y={y}
-                width={text.length * 8 + 24}
-                height="30"
-                rx="15"
-                fill="#061528"
+                width={width}
+                height="36"
+                rx="18"
+                fill="#061629"
                 stroke={color}
                 strokeWidth="2"
             />
             <text
-                x={x + 12}
-                y={y + 20}
+                x={width / 2}
+                y="23"
+                textAnchor="middle"
                 fill="#ffffff"
-                fontSize="14"
-                fontWeight="700"
+                fontSize="15"
+                fontWeight="800"
             >
                 {text}
             </text>
@@ -63,428 +287,323 @@ function FlowLabel({ x, y, text, type = 'winner' }) {
     );
 }
 
-function MatchCard({ x, y, width, height, title, children, final = false }) {
+function FlowLine({ d, color = '#35df65' }) {
     return (
-        <g>
-            <rect
-                x={x}
-                y={y}
-                width={width}
-                height={height}
-                rx="15"
-                fill="#071a32"
-                stroke={final ? '#ffdb47' : '#397fce'}
-                strokeWidth="2.5"
-            />
-            <rect
-                x={x + 5}
-                y={y + 5}
-                width={width - 10}
-                height={height - 10}
-                rx="11"
-                fill="#0b203b"
-            />
-            <text
-                x={x + width / 2}
-                y={y + 28}
-                textAnchor="middle"
-                fill={final ? '#ffdf61' : '#ffffff'}
-                fontSize="19"
-                fontWeight="800"
-            >
-                {title}
-            </text>
-            {children}
-        </g>
+        <path
+            d={d}
+            fill="none"
+            stroke={color}
+            strokeWidth="4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+        />
     );
 }
 
-function TeamPill({ x, y, width, name, color }) {
-    return (
-        <g>
-            <rect
-                x={x}
-                y={y}
-                width={width}
-                height="37"
-                rx="12"
-                fill={color}
-            />
-            <text
-                x={x + width / 2}
-                y={y + 23}
-                fill="#ffffff"
-                fontSize="11"
-                fontWeight="800"
-                textAnchor="middle"
-            >
-                {name}
-            </text>
-        </g>
-    );
-}
+function StadiumBracket({ data }) {
+    const { fixtures, champion, thirdPlace, fourthPlace } = data;
 
-function StadiumBracket() {
     return (
         <svg
             viewBox="0 0 1600 810"
-            className="w-full h-auto block"
-            xmlns="http://www.w3.org/2000/svg"
+            width="100%"
             role="img"
-            aria-label="KSL 2026 six-match tournament flowchart"
+            aria-label="Konnagar Super League tournament bracket"
+            style={{ display: 'block', minWidth: '1100px', height: 'auto' }}
         >
             <defs>
-                <linearGradient id="stadiumBg" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#06152c" />
-                    <stop offset="65%" stopColor="#031326" />
-                    <stop offset="100%" stopColor="#102b27" />
-                </linearGradient>
-
-                <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-                    <feGaussianBlur stdDeviation="6" />
-                </filter>
-
-                <filter id="neon">
-                    <feGaussianBlur stdDeviation="5" result="blur" />
+                <radialGradient id="kslBackground" cx="50%" cy="40%" r="80%">
+                    <stop offset="0%" stopColor="#071b32" />
+                    <stop offset="100%" stopColor="#03101d" />
+                </radialGradient>
+                <filter id="championGlow">
+                    <feGaussianBlur stdDeviation="8" result="blur" />
                     <feMerge>
                         <feMergeNode in="blur" />
                         <feMergeNode in="SourceGraphic" />
                     </feMerge>
                 </filter>
-
-                <linearGradient id="goldCard" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#453515" />
-                    <stop offset="100%" stopColor="#101b2c" />
-                </linearGradient>
             </defs>
 
-            {/* Stadium background */}
-            <rect width="1600" height="810" fill="url(#stadiumBg)" />
+            <rect width="1600" height="810" fill="url(#kslBackground)" />
+            <circle cx="120" cy="420" r="150" fill="#0a2544" opacity=".28" />
+            <circle cx="1510" cy="15" r="100" fill="#0a2544" opacity=".35" />
 
-            <circle cx="1510" cy="35" r="100" fill="#1463c7" opacity=".08" />
-            <circle cx="90" cy="440" r="130" fill="#1263cf" opacity=".06" />
-
-            {/* Title */}
-            <path d="M0 0 H630 L610 58 H0Z" fill="#102e58" opacity=".9" />
-            <text x="35" y="40" fill="#ffffff" fontSize="29" fontWeight="900">
-                6-MATCH TOURNAMENT
-            </text>
-
-            {/* ROUND 1 CONTAINER */}
+            {/* Initial round frame */}
             <rect
-                x="35" y="76" width="350" height="275"
-                rx="20" fill="#061a35"
-                stroke="#347de5" strokeWidth="2"
+                x="35"
+                y="15"
+                width="390"
+                height="315"
+                rx="22"
+                fill="#06182e"
+                stroke="#3288dc"
+                strokeWidth="2"
             />
-
-            <text x="60" y="105" fill="#ffffff" fontSize="20" fontWeight="800">
+            <text x="60" y="43" fill="#ffffff" fontSize="22" fontWeight="900">
                 ROUND 1 – INITIAL MATCHES
             </text>
 
-            {/* Match 1 */}
-            <MatchCard x={53} y={118} width={325} height={93} title="MATCH 1">
-                <TeamPill
-                    x={65} y={157} width={126}
-                    name={TEAMS.red.name} color={TEAMS.red.color}
+            {/* Bracket connections */}
+            <FlowLine d="M405 90 H750 V110 H850" />
+            <FlowLine d="M405 250 H750 V110" />
+            <FlowLine d="M405 135 H670 V340 H530" color="#ff514b" />
+            <FlowLine d="M405 290 H625 V340 H530" color="#ff514b" />
+
+            <FlowLine d="M770 416 H970" />
+            <FlowLine d="M1100 182 V250 H1220 V340" color="#ff514b" />
+            <FlowLine d="M1100 416 H1350 V238 H1450" />
+            <FlowLine d="M1100 100 H1350 V165 H1450" />
+
+            <FlowLine d="M660 492 V560" color="#ff514b" />
+            <FlowLine d="M1100 492 V560" color="#ff514b" />
+
+            {/* Connection labels */}
+            <FlowLabel x={470} y={48} text="Winner → Match 4" width={175} />
+            <FlowLabel x={470} y={205} text="Winner → Match 4" width={175} />
+            <FlowLabel x={470} y={137} text="Loser → Match 3" color="#ff514b" width={165} />
+            <FlowLabel x={470} y={270} text="Loser → Match 3" color="#ff514b" width={165} />
+            <FlowLabel x={790} y={376} text="Winner → Match 5" width={175} />
+            <FlowLabel x={1120} y={230} text="Loser → Match 5" color="#ff514b" width={165} />
+            <FlowLabel x={1120} y={376} text="Winner → Match 6" width={175} />
+            <FlowLabel x={1045} y={68} text="Winner → Match 6" width={175} />
+            <FlowLabel x={675} y={515} text="Loser → Eliminated" color="#ff514b" width={180} />
+            <FlowLabel x={1115} y={515} text="Loser → 3rd Place" color="#ff514b" width={180} />
+
+            {/* Initial matches */}
+            <MatchCard match={fixtures.M1} x={55} y={55} width={365} height={115} />
+            <MatchCard match={fixtures.M2} x={55} y={185} width={365} height={125} />
+
+            {/* Knockout matches */}
+            <MatchCard match={fixtures.M4} x={850} y={25} width={280} height={155} />
+            <MatchCard match={fixtures.M3} x={530} y={340} width={280} height={152} />
+            <MatchCard match={fixtures.M5} x={970} y={340} width={280} height={152} />
+            <MatchCard match={fixtures.M6} x={1450 - 280} y={115} width={280} height={175} />
+
+            {/* Fourth place */}
+            <g>
+                <rect
+                    x="550"
+                    y="560"
+                    width="210"
+                    height="76"
+                    rx="18"
+                    fill="#541717"
+                    stroke="#ff514b"
+                    strokeWidth="3"
                 />
-                <text x="216" y="181" fill="white" textAnchor="middle" fontWeight="800">VS</text>
-                <TeamPill
-                    x={240} y={157} width={126}
-                    name={TEAMS.green.name} color={TEAMS.green.color}
+                <text x="655" y="594" textAnchor="middle" fill="#ffffff" fontSize="23" fontWeight="900">
+                    4TH PLACE
+                </text>
+                <text x="655" y="620" textAnchor="middle" fill="#f8caca" fontSize="14">
+                    {fourthPlace}
+                </text>
+            </g>
+
+            {/* Third place */}
+            <g>
+                <rect
+                    x="1000"
+                    y="560"
+                    width="210"
+                    height="76"
+                    rx="18"
+                    fill="#553416"
+                    stroke="#ff9900"
+                    strokeWidth="3"
                 />
-            </MatchCard>
+                <text x="1105" y="594" textAnchor="middle" fill="#ffffff" fontSize="23" fontWeight="900">
+                    3RD PLACE
+                </text>
+                <text x="1105" y="620" textAnchor="middle" fill="#ffe0ad" fontSize="14">
+                    {thirdPlace}
+                </text>
+            </g>
 
-            {/* Match 2 */}
-            <MatchCard x={53} y={229} width={325} height={105} title="MATCH 2">
-                <TeamPill
-                    x={65} y={269} width={126}
-                    name={TEAMS.yellow.name} color={TEAMS.yellow.color}
+            {/* Champion */}
+            <g filter="url(#championGlow)">
+                <text x="1450" y="410" textAnchor="middle" fontSize="58">
+                    🏆
+                </text>
+                <rect
+                    x="1320"
+                    y="445"
+                    width="280"
+                    height="95"
+                    rx="22"
+                    fill="#30270c"
+                    stroke="#ffd43b"
+                    strokeWidth="4"
                 />
-                <text x="216" y="293" fill="white" textAnchor="middle" fontWeight="800">VS</text>
-                <TeamPill
-                    x={240} y={269} width={126}
-                    name={TEAMS.blue.name} color={TEAMS.blue.color}
-                />
-            </MatchCard>
-
-            {/* WINNER / LOSER FLOW LINES */}
-            <FlowLine d="M378 147 H690 V166 H775" />
-            <FlowLine d="M378 281 H690 V166 H775" />
-
-            <FlowLine type="loser" d="M378 188 H620 V366 H575 V360" />
-            <FlowLine type="loser" d="M378 316 H575 V360" />
-
-            {/* Match 4 to Final */}
-            <FlowLine d="M1018 150 H1290 V233 H1335" />
-
-            {/* Match 4 loser to Match 5 */}
-            <FlowLine type="loser" d="M895 228 V300 H1015 V360" />
-
-            {/* Match 3 winner to Match 5 */}
-            <FlowLine d="M690 425 H895" />
-
-            {/* Match 5 winner to final */}
-            <FlowLine d="M1125 425 H1290 V270 H1335" />
-
-            {/* FLOW LABELS */}
-            <FlowLabel x={430} y={111} text="Winner → Match 4" />
-            <FlowLabel x={430} y={245} text="Winner → Match 4" />
-            <FlowLabel x={430} y={187} text="Loser → Match 3" type="loser" />
-            <FlowLabel x={430} y={300} text="Loser → Match 3" type="loser" />
-            <FlowLabel x={1075} y={113} text="Winner → Match 6" />
-            <FlowLabel x={910} y={270} text="Loser → Match 5" type="loser" />
-            <FlowLabel x={710} y={390} text="Winner → Match 5" />
-            <FlowLabel x={1140} y={391} text="Winner → Match 6" />
-
-            {/* MATCH 4 */}
-            <MatchCard x={775} y={90} width={243} height={138} title="MATCH 4">
-                <text x="896" y="151" textAnchor="middle" fill="white" fontSize="17" fontWeight="700">
-                    Winner of Match 1
-                </text>
-                <text x="896" y="178" textAnchor="middle" fill="white" fontSize="16" fontWeight="800">
-                    VS
-                </text>
-                <text x="896" y="205" textAnchor="middle" fill="white" fontSize="17" fontWeight="700">
-                    Winner of Match 2
-                </text>
-            </MatchCard>
-
-            {/* MATCH 3 */}
-            <MatchCard x={460} y={360} width={230} height={130} title="MATCH 3">
-                <text x="575" y="419" textAnchor="middle" fill="white" fontSize="17" fontWeight="700">
-                    Loser of Match 1
-                </text>
-                <text x="575" y="445" textAnchor="middle" fill="white" fontSize="16" fontWeight="800">
-                    VS
-                </text>
-                <text x="575" y="471" textAnchor="middle" fill="white" fontSize="17" fontWeight="700">
-                    Loser of Match 2
-                </text>
-            </MatchCard>
-
-            {/* MATCH 5 */}
-            <MatchCard x={895} y={360} width={230} height={130} title="MATCH 5">
-                <text x="1010" y="419" textAnchor="middle" fill="white" fontSize="17" fontWeight="700">
-                    Loser of Match 4
-                </text>
-                <text x="1010" y="445" textAnchor="middle" fill="white" fontSize="16" fontWeight="800">
-                    VS
-                </text>
-                <text x="1010" y="471" textAnchor="middle" fill="white" fontSize="17" fontWeight="700">
-                    Winner of Match 3
-                </text>
-            </MatchCard>
-
-            {/* MATCH 6 FINAL */}
-            <MatchCard
-                x={1335} y={165} width={245} height={150}
-                title="MATCH 6 – FINAL" final
-            >
-                <text x="1457" y="235" textAnchor="middle" fill="white" fontSize="17" fontWeight="700">
-                    Winner of Match 4
-                </text>
-                <text x="1457" y="263" textAnchor="middle" fill="white" fontSize="17" fontWeight="800">
-                    VS
-                </text>
-                <text x="1457" y="291" textAnchor="middle" fill="white" fontSize="17" fontWeight="700">
-                    Winner of Match 5
-                </text>
-            </MatchCard>
-
-            {/* ELIMINATED PATH */}
-            <FlowLine type="loser" d="M575 490 V550" />
-            <FlowLabel x={590} y={510} text="Loser → Eliminated" type="loser" />
-
-            <rect x="475" y="550" width="190" height="65" rx="15"
-                fill="#541514" stroke="#ff4949" strokeWidth="3" filter="url(#neon)" />
-            <text x="570" y="579" fill="white" fontSize="20" fontWeight="800" textAnchor="middle">
-                ELIMINATED
-            </text>
-            <text x="570" y="602" fill="#ffd5d5" fontSize="15" textAnchor="middle">
-                (Finishes 4th)
-            </text>
-
-            {/* THIRD PLACE PATH */}
-            <FlowLine type="loser" d="M1010 490 V550" />
-            <FlowLabel x={1025} y={510} text="Loser → 3rd Place" type="loser" />
-
-            <rect x="925" y="550" width="180" height="65" rx="15"
-                fill="#503016" stroke="#f59e0b" strokeWidth="3" />
-            <text x="1015" y="579" fill="white" fontSize="20" fontWeight="800" textAnchor="middle">
-                3RD PLACE
-            </text>
-            <text x="1015" y="602" fill="#ffdfaa" fontSize="15" textAnchor="middle">
-                (Finishes 3rd)
-            </text>
-
-            {/* CHAMPION TROPHY */}
-            <path d="M1457 315 V380" stroke="#facc15" strokeWidth="4" filter="url(#neon)" />
-            <text x="1457" y="435" textAnchor="middle" fontSize="63">🏆</text>
-
-            <rect x="1330" y="450" width="255" height="80" rx="18"
-                fill="#28200c" stroke="#ffdb35" strokeWidth="3" filter="url(#neon)" />
-            <text x="1457" y="483" textAnchor="middle" fill="#ffffff" fontSize="23" fontWeight="900">
-                CHAMPION
-            </text>
-            <text x="1457" y="510" textAnchor="middle" fill="#ffeaa1" fontSize="16">
-                Winner of Match 6
-            </text>
-            {/* MATCH ORDER TABLE */}
-            <rect
-                x="20" y="650" width="450" height="145" rx="14"
-                fill="#06162c" stroke="#3985d9" strokeWidth="2"
-            />
-
-            <text x="40" y="677" fill="white" fontSize="19" fontWeight="800">
-                MATCH ORDER &amp; PURPOSE
-            </text>
-
-            {/* Table separators */}
-            <path
-                d="M20 688 H470
-       M20 708 H470
-       M20 728 H470
-       M20 748 H470
-       M20 768 H470
-       M20 788 H470"
-                stroke="#315277"
-                strokeWidth="1"
-            />
-
-            {[
-                ['M1', 'Red vs Green', 'Opening'],
-                ['M2', 'Yellow vs Blue', 'Opening'],
-                ['M3', 'Loser M1 vs M2', 'To M5 / Out'],
-                ['M4', 'Winner M1 vs M2', 'Final / M5'],
-                ['M5', 'Loser M4 vs M3', 'Final / 3rd'],
-            ].map((row, i) => (
-                <g key={row[0]}>
-                    <text
-                        x="40"
-                        y={704 + i * 20}
-                        fill="white"
-                        fontSize="12"
-                        fontWeight="700"
-                    >
-                        {row[0]}
-                    </text>
-
-                    <text
-                        x="105"
-                        y={704 + i * 20}
-                        fill="#e2e8f0"
-                        fontSize="12"
-                    >
-                        {row[1]}
-                    </text>
-
-                    <text
-                        x="325"
-                        y={704 + i * 20}
-                        fill="#9dbce2"
-                        fontSize="11"
-                    >
-                        {row[2]}
-                    </text>
-                </g>
-            ))}
-
-            {/* FLOW SUMMARY */}
-            <rect x="620" y="650" width="740" height="145" rx="16"
-                fill="#06172e" stroke="#3985d9" strokeWidth="2" />
-
-            <text x="645" y="680" fill="white" fontSize="20" fontWeight="800">
-                FLOW SUMMARY
-            </text>
-
-            {[
-                'M1 & M2: Initial matches between the four teams.',
-                'M3: Losers of M1 and M2. Winner advances to M5; loser finishes 4th.',
-                'M4: Winners of M1 and M2. Winner advances to M6; loser goes to M5.',
-                'M5: Loser of M4 vs Winner of M3. Winner advances to M6; loser finishes 3rd.',
-                'M6: Grand Final between winners of M4 and M5. Winner becomes Champion.',
-            ].map((item, i) => (
                 <text
-                    key={i}
-                    x="650"
-                    y={710 + i * 19}
-                    fill="#e2e8f0"
-                    fontSize="13"
+                    x="1460"
+                    y="485"
+                    textAnchor="middle"
+                    fill="#ffffff"
+                    fontSize="27"
+                    fontWeight="900"
                 >
-                    • {item}
+                    CHAMPION
                 </text>
-            ))}
+                <text
+                    x="1460"
+                    y="515"
+                    textAnchor="middle"
+                    fill="#ffe69b"
+                    fontSize="16"
+                    fontWeight="700"
+                >
+                    {champion === 'TBD' ? 'Winner of Match 6' : champion}
+                </text>
+            </g>
+
+            {/* Match order table */}
+            <g>
+                <rect x="20" y="675" width="520" height="130" rx="16" fill="#06182e" stroke="#3288dc" strokeWidth="2" />
+                <text x="42" y="707" fill="#ffffff" fontSize="22" fontWeight="900">
+                    MATCH ORDER &amp; PURPOSE
+                </text>
+                {[
+                    ['M1', 'Initial match', 'Opening'],
+                    ['M2', 'Initial match', 'Opening'],
+                    ['M3', 'Losers of M1 & M2', '4th / M5'],
+                    ['M4', 'Winners of M1 & M2', 'Final / M5'],
+                    ['M5', 'Loser M4 vs Winner M3', 'Final / 3rd'],
+                    ['M6', 'Winner M4 vs Winner M5', 'Champion'],
+                ].map((row, index) => (
+                    <g key={row[0]}>
+                        <line x1="20" y1={720 + index * 14} x2="540" y2={720 + index * 14} stroke="#294563" />
+                        <text x="42" y={733 + index * 14} fill="#ffffff" fontSize="12" fontWeight="800">{row[0]}</text>
+                        <text x="120" y={733 + index * 14} fill="#cbd5e1" fontSize="12">{row[1]}</text>
+                        <text x="390" y={733 + index * 14} fill="#9fc5ed" fontSize="12">{row[2]}</text>
+                    </g>
+                ))}
+            </g>
+
+            {/* Flow summary */}
+            <g>
+                <rect x="690" y="675" width="850" height="130" rx="16" fill="#06182e" stroke="#3288dc" strokeWidth="2" />
+                <text x="720" y="710" fill="#ffffff" fontSize="23" fontWeight="900">
+                    FLOW SUMMARY
+                </text>
+                {[
+                    'M1 & M2: Initial matches between the four teams.',
+                    'M3: Losers of M1 and M2. Winner advances to M5; loser finishes 4th.',
+                    'M4: Winners of M1 and M2. Winner advances to M6; loser goes to M5.',
+                    'M5: Loser of M4 vs Winner of M3. Winner advances to M6; loser finishes 3rd.',
+                    'M6: Winner of M4 vs Winner of M5 becomes KSL 2026 Champion.',
+                ].map((line, index) => (
+                    <text key={line} x="725" y={746 + index * 15} fill="#cbd5e1" fontSize="13">
+                        • {line}
+                    </text>
+                ))}
+            </g>
         </svg>
     );
 }
 
 export default function TournamentBracket() {
+    const [rawFixtures, setRawFixtures] = useState(DEFAULT_FIXTURES);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+    const [lastUpdated, setLastUpdated] = useState(null);
+
+    async function loadFixtures() {
+        try {
+            const response = await fetch(FIXTURES_API_URL, {
+                method: 'GET',
+                cache: 'no-store',
+                headers: { Accept: 'application/json' },
+            });
+
+            if (!response.ok) {
+                throw new Error(`Fixtures API returned ${response.status}`);
+            }
+
+            const data = await response.json();
+            const rows = Array.isArray(data)
+                ? data
+                : data.fixtures || data.data || [];
+
+            if (!Array.isArray(rows)) {
+                throw new Error('Invalid fixtures response. Expected a fixtures array.');
+            }
+
+            const normalized = rows
+                .map(normalizeFixture)
+                .filter((row) => row.matchId);
+
+            setRawFixtures(normalized.length ? normalized : DEFAULT_FIXTURES);
+            setError('');
+            setLastUpdated(new Date());
+        } catch (err) {
+            setError(err.message || 'Could not refresh fixtures.');
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    useEffect(() => {
+        loadFixtures();
+
+        const interval = setInterval(loadFixtures, REFRESH_INTERVAL);
+        return () => clearInterval(interval);
+    }, []);
+
+    const bracketData = useMemo(
+        () => resolveFixtures(rawFixtures),
+        [rawFixtures]
+    );
+
     return (
-        <section
-            id="bracket"
-            className="relative py-16 sm:py-24 bg-[#030e20] overflow-hidden"
-        >
-            <div className="absolute inset-0 pointer-events-none opacity-20"
-                style={{
-                    backgroundImage:
-                        'radial-gradient(circle at 50% 20%, #174b83 0%, transparent 60%)',
-                }}
-            />
-
-            <div className="max-w-[1700px] mx-auto px-3 sm:px-6 relative z-10">
-
-                <motion.div
-                    initial={{ opacity: 0, y: 25 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="text-center mb-10"
-                >
-                    <div className="inline-flex items-center gap-2 text-yellow-400 text-xs font-bold tracking-[4px] mb-4">
-                        <GitBranch size={16} />
-                        THE ROAD TO GLORY
-                    </div>
-
-                    <h2 className="text-4xl sm:text-6xl font-black text-white uppercase">
-                        Tournament <span className="text-yellow-400">Flowchart</span>
+        <section className="w-full overflow-hidden rounded-2xl bg-[#03101d] text-white">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
+                <div>
+                    <h2 className="text-xl font-black tracking-wide">
+                        KONNAGAR SUPER LEAGUE 2026
                     </h2>
-
-                    <p className="text-slate-400 mt-4">
-                        Konnagar Super League 2026 · 4 Teams · 6 Matches
+                    <p className="text-sm text-slate-400">
+                        Tournament Fixtures &amp; Championship Bracket
                     </p>
-                </motion.div>
-
-                <motion.div
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.7 }}
-                    className="rounded-2xl overflow-hidden border border-blue-900/60 shadow-2xl shadow-blue-950/40 bg-[#06152a]"
-                >
-                    <div className="overflow-x-auto">
-                        <div className="min-w-[1100px]">
-                            <StadiumBracket />
-                        </div>
-                    </div>
-                </motion.div>
-
-                <p className="text-center text-slate-500 text-xs mt-5 lg:hidden">
-                    Swipe horizontally to explore the complete tournament flowchart.
-                </p>
-
-                <div className="flex flex-wrap justify-center gap-5 mt-8 text-xs font-bold tracking-wider">
-                    <div className="flex items-center gap-2 text-green-400">
-                        <span className="w-7 h-1 bg-green-400 rounded-full" />
-                        WINNER ADVANCES
-                    </div>
-                    <div className="flex items-center gap-2 text-red-400">
-                        <span className="w-7 h-1 bg-red-500 rounded-full" />
-                        ELIMINATION
-                    </div>
-                    <div className="flex items-center gap-2 text-yellow-400">
-                        <Trophy size={15} />
-                        GRAND FINAL
-                    </div>
                 </div>
+
+                <div className="flex items-center gap-3 text-sm">
+                    {loading && (
+                        <span className="text-slate-400">Loading fixtures…</span>
+                    )}
+
+                    {error && (
+                        <span className="flex items-center gap-1 text-red-400">
+                            <AlertCircle size={15} />
+                            {error}
+                        </span>
+                    )}
+
+                    <button
+                        type="button"
+                        onClick={loadFixtures}
+                        className="flex items-center gap-2 rounded-lg border border-blue-400/40 px-3 py-2 text-blue-200 transition hover:bg-blue-400/10"
+                    >
+                        <RefreshCw size={15} />
+                        Refresh
+                    </button>
+                </div>
+            </div>
+
+            <div className="overflow-x-auto">
+                <StadiumBracket data={bracketData} />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 px-5 py-3 text-xs text-slate-400">
+                <span className="flex items-center gap-2">
+                    <GitBranch size={14} />
+                    Winner and loser progression is calculated automatically.
+                </span>
+                <span>
+                    {lastUpdated
+                        ? `Last updated: ${lastUpdated.toLocaleTimeString()}`
+                        : 'Waiting for fixture data'}
+                </span>
             </div>
         </section>
     );
