@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { Trophy, Target, GitBranch, RefreshCw, AlertCircle } from 'lucide-react';
 
 const FIXTURES_API_URL = '/api/fixtures';
-const REFRESH_INTERVAL = 30000;
+const REFRESH_INTERVAL = 20;
 
 const INITIAL_TEAMS = {
     red: { name: 'Red', color: '#ff514b' },
