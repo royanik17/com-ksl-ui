@@ -112,8 +112,8 @@ const TeamRow = ({ name, score, penalty, winner }) => {
 
     return (
         <div className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-3 ${winner
-                ? 'border-yellow-400/40 bg-yellow-400/10'
-                : 'border-white/5 bg-white/[0.04]'
+            ? 'border-yellow-400/40 bg-yellow-400/10'
+            : 'border-white/5 bg-white/[0.04]'
             }`}>
             <div className="flex min-w-0 items-center gap-2">
                 <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${winner ? 'bg-yellow-400' : 'bg-slate-500'
@@ -159,8 +159,8 @@ const MatchCard = ({ match }) => {
                 </div>
 
                 <span className={`rounded-full px-2 py-1 text-[9px] font-black ${completed
-                        ? 'bg-green-500/15 text-green-400'
-                        : 'bg-slate-500/15 text-slate-400'
+                    ? 'bg-green-500/15 text-green-400'
+                    : 'bg-slate-500/15 text-slate-400'
                     }`}>
                     {completed ? 'COMPLETED' : 'UPCOMING'}
                 </span>

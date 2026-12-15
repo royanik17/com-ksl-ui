@@ -14,6 +14,7 @@ import Footer from './components/Footer';
 import CaptainSection from './components/CaptainSection';
 import AuctionPlayersSection from './components/AuctionPlayersSection';
 import AuctionAnnouncement from './components/AuctionAnnouncement';
+import AuctionHighlightsSection from './components/AuctionHighlightsSection';
 import TournamentBracket from './components/TournamentBracket';
 
 export default function App() {
@@ -32,6 +33,7 @@ export default function App() {
           <TournamentBracket />
           <CaptainSection />
           <AuctionAnnouncement />
+          <AuctionHighlightsSection />
           <AuctionPlayersSection />
           <SponsorsSection onBecomeSponsor={() => setEnquiryType('Sponsorship Enquiry')} />
           <HighlightsSection />

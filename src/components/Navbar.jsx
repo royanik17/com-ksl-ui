@@ -15,6 +15,7 @@ const NAV_LINKS = [
   { label: 'CAPTAINS', href: '#captains' },
   { label: 'CONTACT', href: '#contact' },
   { label: 'PLAYERS', href: '#auction' },
+  { label: 'AUCTION HIGHLIGHTS', href: '#auction-highlights' },
   { label: 'AUCTION NOTICE', href: '#auction-announcement' },
   { label: 'BRACKET', href: '#bracket' },
 ];
